@@ -38,8 +38,7 @@ n2 = 1.22e-14 * 1e8       # 1.22e-14 cm²/W
 
 # (b) pump irradiance inside the membrane, normalized to the incident irradiance
 sample = TransferMatrix.nonlinear_film(TransferMatrix.freestanding(), [nfilm], [λ -> 0.0], [L])
-# find_in_structure assigns z = L to the back vacuum, so stop just short of it.
-z = range(0.0, prevfloat(L); length = 801)
+z = range(0.0, L; length = 801)
 Irr = TransferMatrix.calc_irradiance(z, λe, sample)
 
 # (c) probe signal S = ΔE/E in the long-pulse limit
