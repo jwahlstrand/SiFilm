@@ -42,7 +42,7 @@ z = range(0.0, L; length = 801)
 Irr = TransferMatrix.calc_irradiance(z, λe, sample)
 
 # (c) probe signal S = ΔE/E in the long-pulse limit
-λq = range(0.875, 0.975; length = 501)
+λq = range(0.750, 0.975; length = 901)
 S = map(λq) do lam
     ne, nq = nfilm(λe), nfilm(lam)
     slab_signal_cw(ne, nq, L, λe, lam, kerr_X(n2, β, lam, ne, nq); Ie)
@@ -51,30 +51,33 @@ phase = angle.(1 .+ S)
 amplitude = abs.(1 .+ S) .- 1
 
 colors = Makie.wong_colors()
-fig = Figure(size = (360, 640), fontsize = 11)
+# CairoMakie writes PDFs at 0.75 pt per figure unit.
+cm = 72 / 2.54 / 0.75
+fig = Figure(size = (13cm, 12cm), fontsize = 11)
 
 axa = Axis(fig[1, 1]; xlabel = "wavelength (nm)", ylabel = "transmission")
-lines!(axa, λdata, Tdata ./ A; color = colors[1], label = "experiment")
-lines!(axa, λdata, model_transmission(λdata, L, Δn); color = colors[2], label = "theory")
-axislegend(axa; position = :lt, framevisible = false)
+lines!(axa, λdata, model_transmission(λdata, L, Δn); color = colors[2])
+idots = 1:15:length(λdata)   # thin the dense spectrometer data so the dots stay distinct
+scatter!(axa, λdata[idots], Tdata[idots] ./ A; color = colors[1], markersize = 4)
 
-axb = Axis(fig[2, 1]; xlabel = "depth z (µm)", ylabel = "I(z) / I₀")
+axb = Axis(fig[1, 2]; xlabel = "depth z (µm)", ylabel = "I(z) / I₀")
 vspan!(axb, 0.0, L; color = (colors[1], 0.2))
 lines!(axb, z, Irr; color = :black)
 xlims!(axb, -0.1, L + 0.1)
-ylims!(axb, 0, nothing)
+ylims!(axb, 0, 1.6)
 
-axc = Axis(fig[3, 1]; xlabel = "probe wavelength (nm)", ylabel = "signal (rad or ΔE/E)")
+axc = Axis(fig[2, 1:2]; xlabel = "probe wavelength (nm)", ylabel = "signal (mrad or 10⁻³ ΔE/E)")
 hlines!(axc, 0.0; color = :gray, linewidth = 0.5)
-lines!(axc, 1000 .* λq, phase; color = :black, label = "phase")
-lines!(axc, 1000 .* λq, amplitude; color = :red, label = "amplitude")
-ylims!(axc, -0.01, 0.017)
-axislegend(axc; position = :rt, orientation = :horizontal, framevisible = false)
+lines!(axc, 1000 .* λq, 1000 .* phase; color = :black)
+lines!(axc, 1000 .* λq, 1000 .* amplitude; color = :red)
+ylims!(axc, -10, 15)
+xlims!(axc, 750, 975)
 
-for (row, label) in enumerate(("(a)", "(b)", "(c)"))
-    Label(fig[row, 1, TopLeft()], label; font = :bold, halign = :left, padding = (0, 0, 4, 0))
+for (ax, label) in zip((axa, axb, axc), ("(a)", "(b)", "(c)"))
+    text!(ax, 0, 1; text = label, space = :relative, offset = (5, -5), align = (:left, :top),
+          fontsize = 14)
 end
 
-save(joinpath(@__DIR__, "linear_figure.pdf"), fig)
-save(joinpath(@__DIR__, "linear_figure.png"), fig; px_per_unit = 3)
+save(joinpath(@__DIR__, "Si_linear.pdf"), fig)
+save(joinpath(@__DIR__, "Si_linear.png"), fig; px_per_unit = 3)
 fig
