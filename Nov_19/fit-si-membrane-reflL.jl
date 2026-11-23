@@ -53,7 +53,8 @@ end
 # give 1.547 and 1.805 µm.
 const λR = mean(reflectivity_zero(joinpath(datadir, "SiFilm_Refl.h5")))
 const mR = 13
-const D = mR*λR/(2real(nSi_smooth(λR)))
+notch_thickness(λR) = mR*λR/(2real(nSi_smooth(λR)))
+const D = notch_thickness(λR)
 
 # Data. With this rebinning the pump-on/off assignment already gives the TA sign convention: the Kerr
 # phase is positive and the carrier phase negative.
@@ -112,8 +113,8 @@ end
 
 carrier_drive(I, ts) = cumsum(I, dims=1)*step(ts)
 
-"Kerr and carrier basis spectra at the data wavelengths, one row per delay `tds[i]`."
-function bases(λ, tds, τ0)
+"Kerr and carrier basis spectra at the data wavelengths, one row per delay `tds[i]`, for membrane thickness `D`."
+function bases(λ, tds, τ0; D=D)
     ν = 2pi*c./λ .- 2pi*c/λq
     Gk = zeros(ComplexF64, length(tds), length(λ))
     Gc = similar(Gk)
