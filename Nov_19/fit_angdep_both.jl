@@ -39,6 +39,11 @@ dataa[isnan.(dataa)] .= 0.0
 
 ## Construct model and fit
 
+# θ = φ - θ0 is the angle between the probe polarization and [100]. At sample angle φ ≈ 355° (set by eye,
+# good to a few degrees) the membrane edges, which lie along <110>, are horizontal and vertical, so θ ≈ 45°
+# there for either probe polarization. θ0 starts at 310° and is fit; the model has 90° period, and
+# starting within a few degrees of the orientation keeps the fit on the σ branch that matches it.
+
 function betapar(theta, sigma, pwl)
     940.0/pwl * (1.0 - sigma/2*sin(2*theta)^2)
 end
@@ -49,7 +54,7 @@ end
 
 # fit parameters
 #      n2 (rad/μW), sigma, delta, theta0
-pinit = [2.6e-4, 0.3, 0.6, 0.0]
+pinit = [2.6e-4, -0.3, 0.6, deg2rad(310.0)]
 
 function full_model(xyz, p)
     n2, sigma, delta, theta0 = p

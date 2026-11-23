@@ -28,18 +28,23 @@ Notes written by Claude on processing the crystal-angle scans. Scripts:
 
 ## Fit results, 0 ps (Kerr), probe 933.2 nm
 
-Model as in `Oct_06/fit_angdep_both.jl`. Uncertainties are scaled by
-sqrt(reduced χ²); reduced χ² = 6.8.
+Model as in `Oct_06/fit_angdep_both.jl`, with θ = φ − θ0 the angle between
+the probe polarization and [100]. At sample angle φ ≈ 355° (set by eye, good to
+a few degrees; NOTES.md) the membrane edges, which lie along <110>, are
+horizontal and vertical, so θ ≈ 45° there. θ0 starts at 310° and is fit.
+Uncertainties are scaled by sqrt(reduced χ²); reduced χ² = 6.8.
 
 | parameter | value |
 |---|---|
-| n2 (rad/μW) | (2.776 ± 0.015) × 10⁻⁴ |
-| σ | 0.270 ± 0.013 |
-| δ | 0.602 ± 0.007 |
-| θ0 | −4.9° ± 0.8° |
+| n2 (rad/μW) | (2.401 ± 0.015) × 10⁻⁴ |
+| σ | −0.312 ± 0.018 |
+| δ | 0.540 ± 0.008 |
+| θ0 | 310.1° ± 0.8° |
 
-This parametrization (θ0 ≈ 0, σ > 0) is equivalent to the Oct_06 starting
-point of θ0 = π/4 with σ < 0.
+The model has 90° period in θ, and a 45° shift in θ0 gives the same curve with
+σ → −σ/(1 − σ/2), n2 → n2(1 − σ/2). A start near θ0 = 0 converges to
+θ0 = −4.9° with σ = +0.270. The orientation selects the branch with σ < 0: n2
+is larger with the probe along <110> than along <100>.
 
 Raw signal levels (×10⁻⁵ rad/μW): parallel varies between about 23 and 30,
 perpendicular between about 3.6 and 7.4, both with clear 90° periodicity.
