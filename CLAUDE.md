@@ -2,7 +2,7 @@
 
 This directory contains data that will be used in a paper on extracting nonlinear coefficients from thin freestanding membranes using phase-sensitive pump-probe spectroscopy. This paper corresponds to part of the project "measuring-chi3-in-freestanding-membrane" in the LLM wiki `/home/wahlstrj/LLMwiki`. We also have silicon nitride data that was taken and processed a long time ago.
 
-The sample is a silicon crystal membrane, oriented (100), that is nominally 2 microns thick.
+The sample is a silicon crystal membrane, oriented (100), that is nominally 2 microns thick. Our analysis so far seems to show that it's more like 1.6 microns thick.
 
 Some of the data is transmission spectra for linear characterization of the sample and calibration images. The primary data is spectral interferometry data. There are four types of spectral interferometry datasets for this project:
 1. a "time scan", which is a set of interferograms as a function of pump-probe time delay.
