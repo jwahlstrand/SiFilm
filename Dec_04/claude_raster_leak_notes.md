@@ -164,5 +164,10 @@ order par 10°, perp 10°, par 20°, perp 20°, par 30°, perp 30°.
 - For the absolute n2 from the raster scans, the delay changes by roughly ±20 fs across the ±11 µm overlap.
   At a delay on the steep part of the Kerr response, an analysis that assumes one delay for the whole map is
   biased.
-- The pump centroid recorded during the Nov 24 angle scans may be in `Nov_24/spot-monitor_4.dat`. That
-  file is binary and its format has not been decoded.
+- No pump record exists for the Nov 24 angle scans. `spot-monitor_N.dat` (written by
+  `calc/pump-spot-analysis.c` in nls-expt) holds one 32-byte record per raw camera frame: timestamp (ns,
+  camera clock), frame sum, maximum pixel value and its location, with pump-on and pump-off frames
+  alternating and no background subtraction. On Nov 24, `spot-monitor_4.dat` runs 12:07:56–16:16:50 and
+  `spot-monitor_5.dat` 16:17:24–16:21:03 (camera clock aligned to `spot-sweeper.log` through the first
+  raster spot file), and the angle scans ran 16:22:26–16:59:29. A short spot file saved at each angle of an
+  angle scan would give the pump-on centroid at each angle with sub-pixel precision.
