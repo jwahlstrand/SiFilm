@@ -22,8 +22,14 @@
 # 1.3 fs/µm in y; a pulse-front tilt of either beam at the focus adds to it. The fitted delay gradient
 # is c/σ² converted with the probe chirp.
 #
-# Writes raster_odd_leak.png (Re G, Im G and the fitted γ·∇Re G for each scan) and
-# raster_odd_leak.csv (one row per scan and band).
+# The pump camera images both beams. spot-sweeper puts the bin-grid origin at the probe spot's center
+# and returns the pump there, closed-loop on the camera, at the end of each set. `positions` compares,
+# in camera coordinates, the probe centroid (first and last probe images of each scan), the peak of the
+# signal (the Gaussian center of Re G), and the pump position at the start of each set (the first
+# pump-on images of raster file 0).
+#
+# Writes raster_odd_leak.png (Re G, Im G and the fitted γ·∇Re G for each scan),
+# raster_odd_leak.csv (one row per scan and band) and raster_positions.csv (one row per scan).
 
 using TA, HDF5, Statistics, LinearAlgebra, Printf, LsqFit, CairoMakie
 
@@ -191,4 +197,54 @@ function main()
     results
 end
 
-main()
+function image_centroid(A; threshold=0.3)
+    B = Float64.(A)
+    B .-= median(B)
+    B[B .< threshold*maximum(B)] .= 0
+    s = sum(B)
+    sum(B .* (1:size(B, 1)))/s, sum(B .* (1:size(B, 2))')/s
+end
+
+# Pump-on centroids (camera px) of the frames in a spot file.
+function pump_centroids(fname)
+    rp = TA.pump_on_spots(TA.read_raw_spot(joinpath(@__DIR__, fname)))
+    TA.pump_spot_centroids(rp)
+end
+
+function positions(results; nstart=12)
+    rows = []
+    println("\nPositions on the pump camera (px; µm with um_per_px)")
+    for k in scans
+        pars = pardict[k]
+        d = load_scan(pars)
+        r = only(filter(r -> (r.pol, r.angle) == k && (r.band_lo, r.band_hi) == bands[1], results))
+        grid_center = (mean(d.x), mean(d.y))
+        peak = grid_center .+ (r.center_x, r.center_y) ./ pars.um_per_px
+        pf, pl = h5open(joinpath(@__DIR__, "$(pars.prefix)_$(pars.nxbins)_info.h5")) do h
+            image_centroid(read(h["probeimage_first"])), image_centroid(read(h["probeimage_last"]))
+        end
+        probe = (pf .+ pl) ./ 2
+        cx, cy = pump_centroids("$(pars.prefix)0_spot.h5")
+        park = (mean(cx[1:nstart]), mean(cy[1:nstart]))
+        row = (pol=k[1], angle=k[2], probe_first_x=pf[1], probe_first_y=pf[2],
+               probe_last_x=pl[1], probe_last_y=pl[2], peak_x=peak[1], peak_y=peak[2],
+               peak_minus_probe_x_um=(peak[1] - probe[1])*pars.um_per_px,
+               peak_minus_probe_y_um=(peak[2] - probe[2])*pars.um_per_px,
+               pump_start_x=park[1], pump_start_y=park[2],
+               pump_start_minus_peak_x_um=(park[1] - peak[1])*pars.um_per_px,
+               pump_start_minus_peak_y_um=(park[2] - peak[2])*pars.um_per_px)
+        push!(rows, row)
+        @printf("%-4s %2d°  probe (%.1f, %.1f) → (%.1f, %.1f)  signal peak (%.1f, %.1f)  peak − probe (%+.1f, %+.1f) µm  pump at start (%.1f, %.1f), − peak (%+.1f, %+.1f) µm\n",
+                k..., pf..., pl..., peak..., row.peak_minus_probe_x_um, row.peak_minus_probe_y_um,
+                park..., row.pump_start_minus_peak_x_um, row.pump_start_minus_peak_y_um)
+    end
+    open(joinpath(@__DIR__, "raster_positions.csv"), "w") do io
+        println(io, join(string.(keys(rows[1])), ","))
+        for r in rows
+            println(io, join([v isa AbstractFloat ? @sprintf("%.5g", v) : string(v) for v in values(r)], ","))
+        end
+    end
+    rows
+end
+
+positions(main())

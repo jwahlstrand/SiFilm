@@ -2,7 +2,8 @@
 
 Script: `raster_odd_leak.jl`. It reads the six `SiThinFilm_rotation4__{par,perp}_rot{10,20,30}_raster-_20_huge.h5`
 files written by `TA.process_sweep` with the parameters in `process.jl`, and writes `raster_odd_leak.png` and
-`raster_odd_leak.csv`.
+`raster_odd_leak.csv`, and compares beam and signal positions on the pump camera
+(`raster_positions.csv`).
 
 Question: is the derivative-shaped mixing between amplitude and phase (S ≈ T + iγ·∇T, see
 `~/jl/NlsOptics/scripts/tilt_correction.jl`) the same at every sample angle? If it changes with angle, or the
@@ -115,21 +116,53 @@ the pivot. Pump-camera x is horizontal on the sample.
     move t0 by about 10–20 fs. It measures the sum of steering and pulse-front tilt, not either alone.
   - A direct pulse-front-tilt measurement of the pump would check the remainder.
 
+## Pump and probe positions on the pump camera
+
+The pump is moved only by `spot-sweeper`, through the picomotor mirror. The pump camera images both beams.
+`spot-sweeper` puts the bin-grid origin at the probe spot's center (`spot-monitor.c` in nls-expt) and, at
+the end of each set, returns the pump to that origin, closed-loop on the camera. The sets were taken in the
+order par 10°, perp 10°, par 20°, perp 20°, par 30°, perp 30°.
+
+| | probe centroid (px) | signal peak (px) | peak − probe (µm) | pump at start of set − peak (µm) |
+|---|---|---|---|---|
+| par 10° | 262.8, 186.2 | 257.6, 184.9 | −2.9, −0.7 | +1.8, +1.8 |
+| perp 10° | 262.7, 186.4 | 258.2, 185.7 | −2.6, −0.4 | +2.3, +1.1 |
+| par 20° | 262.7, 186.3 | 257.7, 184.5 | −2.8, −1.0 | −0.6, +0.9 |
+| perp 20° | 262.7, 186.3 | 258.1, 184.2 | −2.6, −1.2 | −0.1, +1.3 |
+| par 30° | 262.8, 186.3 | 257.7, 185.6 | −2.9, −0.4 | −0.3, +0.9 |
+| perp 30° | 262.7, 186.2 | 259.2, 185.5 | −2.0, −0.4 | −0.2, +2.5 |
+
+- The probe centroid is the same in the first and last probe image of every scan, and in all six scans, to
+  about 0.1 px (0.06 µm).
+- The signal peaks about 2.7 µm to −x and 0.7 µm to −y of the probe centroid on the camera, the same at all
+  three angles to within about ±0.5 µm. The cause of this offset is not known; the camera may image a plane
+  slightly away from the sample while the beams cross at an angle, or the camera centroid of the pump may not
+  match the effective overlap.
+- The pump positions at the start of each set (first 12 pump-on images of raster file 0) scatter by about
+  ±1.5 µm. They follow the stopping tolerance of the closed-loop return to the origin, not the sample angle.
+  Single pump-on centroids scatter by about 1 px.
+- Rotating the sample from 10° to 30° moves neither the probe on the camera nor the signal peak relative
+  to it by more than about 0.5 µm.
+
 ## Implications for angle scans
 
-- The odd structure (mixing plus delay gradient) does not change with sample angle over 10°–30°, and the
-  overlap center in pump-camera coordinates is stable to about 1 µm.
-- These rasters are binned by measured pump centroid, so they cannot show whether the pump moved during
-  the fixed-position angle scans. If the pump sits δ µm from the overlap center, it sees a phase → amplitude
-  leak of roughly 0.3–0.7% × δ.
+- The odd structure (mixing plus delay gradient) does not change with sample angle over 10°–30°.
+- The pump is not moved during an angle scan, so the pump-probe offset can change only if rotating the
+  sample moves the beams or the overlap. Over 10°–30° the signal peak stays within about 0.5 µm of a fixed
+  offset from the probe. That bounds the change in mixing at about 0.3% of the signal and the change in
+  delay at about 1 fs across those angles. The angle scans cover 0°–350°, which these rasters do not test.
+- The offset itself is set by where `spot-sweeper` last left the pump. After a raster it parks at the
+  camera origin, about 2–3 µm from the signal peak (on this day) with about ±1.5 µm of scatter between
+  parkings. That gives a roughly constant 1–2% phase → amplitude leak and a few fs of delay offset, which is
+  absorbed by the fitted timing and does not vary with angle within one angle scan.
+- If the pump sits δ µm from the overlap center, it sees a phase → amplitude leak of roughly 0.3–0.7% × δ.
 - The steering part of the delay gradient belongs to the raster scan, not to the sample: the pump is not
   steered during an angle scan, so a pump displacement caused by rotating the sample does not carry it. A
   pulse-front tilt does: if the pump moves relative to the probe by δ, the delay changes by about 1 fs/µm × δ
-  horizontally from that part alone. A timing
-  change matters for the anisotropy fits: in the Nov 24 angle-scan fits, a few fs of timing error rotates
-  X = n2 + iβλq/4π.
+  horizontally from that part alone. A timing change matters for the anisotropy fits: in the Nov 24
+  angle-scan fits, a few fs of timing error rotates X = n2 + iβλq/4π.
 - For the absolute n2 from the raster scans, the delay changes by roughly ±20 fs across the ±11 µm overlap.
   At a delay on the steep part of the Kerr response, an analysis that assumes one delay for the whole map is
   biased.
-- Next check: the pump centroid recorded during the angle scans, for example `Nov_24/spot-monitor_4.dat`
-  (the only large spot-monitor file that day).
+- The pump centroid recorded during the Nov 24 angle scans may be in `Nov_24/spot-monitor_4.dat`. That
+  file is binary and its format has not been decoded.
