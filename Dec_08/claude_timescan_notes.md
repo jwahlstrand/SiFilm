@@ -52,9 +52,25 @@ and the power scans. The 0 fs spectra still show that the pump–probe timing th
     scan directly.
   - The power4 value (−14 fs, i.e. +68 fs) is the least certain.
 
-So the timing at the 0 fs stage position moved by about −50 fs between about 12:35 and 15:46. The
-laser log and NOTES.md record no event in that window. A 50 fs shift is 7.5 µm of delay-line
-position.
+So the timing at the 0 fs stage position moved by about 50 fs between about 12:35 and 15:46. A 50 fs
+shift is 7.5 µm of delay-line position (15 µm of optical path).
+
+- **The timing was steady within each scan.** Matched below 60 µW, the steps of power8 give +48 to
+  +52 fs over 12:27–12:36, and those of power9 give −2 to +2 fs over 15:47–15:57. The matched delay
+  rises with power in both sets, which is the bias of the P² and carrier terms, not drift.
+- **Nothing in the gap measures the timing.** Rasters 1–3 (12:40–14:11) are at +1 ps, where the
+  signal is flat in delay; nothing is logged from 14:11 to 15:45.
+- **Likely cause: the continuous ND wheel in the pump beam.** It was rotated between power8 and
+  power9, to reach 400 µW for parallel polarization. In the afternoon the pump arrives about 50 fs
+  later relative to the probe. That takes about 30 µm more glass (group index near 1.5) at the beam
+  spot. Rotating the wheel moves the beam around a circle on the substrate, so a wedge of a few
+  arcminutes would supply it. The wire-grid polarizer is too thin to account for it.
+- **The pump spot moved as well.** On the pump camera its centroid is at (259.4, 185.9) px in power8
+  and at (256.6, 182.6) px in power9 and the time scan: a shift of 4.8 px, about 2.7 µm at
+  0.56 µm/px. Within each scan it scatters by about 1 px. A wedge would deflect the beam, but the
+  pump was also steered for rasters 1–3 in between, so this shift does not single out the wheel.
+- **Consequence:** the timing depends on the wheel angle. Power changes made with the waveplate keep
+  it; any rotation of the wheel can change it by tens of fs.
 
 What follows:
 - **power9 can use t0 = −82 fs from the time scan**, taken 40 minutes later at the same settings.
