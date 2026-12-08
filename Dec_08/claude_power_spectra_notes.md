@@ -44,6 +44,15 @@ Script: `fit_power_spectra.jl` (run `julia -t auto Dec_08/fit_power_spectra.jl`,
 - **β rises with power in every set** (9–80% per 100 µW). It comes from the 0 fs amplitude, which also
   holds the carrier absorption (Im Y) built up during the pulse. As carriers become a larger share at
   higher power, β absorbs more of the model's carrier error.
+  - Pump-probe three-photon absorption (two pump photons and one probe photon) would also do this.
+    It is instantaneous like β, scales as P² and follows I²(t), so a fit with only a P-scaled β term
+    puts it into an apparent β that grows with power. `claude_power9_notes.md` establishes
+    three-photon carrier generation by the pump. The pump-probe coefficient is a different one, but
+    its presence is likely.
+  - These data cannot separate it from carrier-model leakage. That needs a fit with an I²-driven term
+    (η, with its refractive partner n4) and a carrier basis that includes ∫I³ dt buildup. If the rise
+    is three-photon absorption, β at about 50 µW is biased high by roughly 5–10% for parallel.
+  - The parallel n2 is flat with power, so there is no sign of a P² phase (n4) term.
 - **The fit quality falls with power.** Reduced χ² goes from about 1 at 20 µW to 50–110 at 180 µW,
   roughly as P², which is a constant fractional misfit of a few percent. The largest misfit is the
   shape of the +1 ps amplitude, the same one noted on Nov 24. It is a pure carrier spectrum, so the
@@ -72,13 +81,17 @@ values fix X100, σ and δ of the Nov 24 model, with one degree of freedom left 
 - **β is not consistent with the model.** β(349.9°)/β(304°) for parallel is 1.96, against 1.19 for
   β[110]/β[100] on Nov 24. The perp/par ratios are 0.26 and 0.45. Given the power trends above, today's
   β is not reliable enough for anisotropy. A better carrier spectral model, or at least a check of the
-  +1 ps amplitude misfit, would come first.
+  +1 ps amplitude misfit, would come first. If an unmodeled P² term is in β, its anisotropy (η's,
+  not β's) is mixed in as well, which could account for part of the inconsistency.
 
 ## Next
 
-- The high-power scan (to 400 µW) will make the carrier misfit dominate. Fitting it needs the carrier
-  amplitude spectrum fixed, for example by letting the +1 ps step determine an empirical carrier
-  spectrum instead of the model shape.
+- Fit all powers of a set jointly, with n2 and β scaling as P and an I²-driven term (η, n4) scaling
+  as P². The carrier basis should be weighted by the one-, two- and three-photon split of the +1 ps
+  power fit (`power9.jl`).
+- The high-power scan (power9, to 390 µW) makes the carrier misfit dominate. Fitting it needs the
+  carrier amplitude spectrum fixed, for example by letting the +1 ps step determine an empirical
+  carrier spectrum instead of the model shape.
 - A short time scan for each polarization would pin t0 instead of fitting it from the steps. That
   removes the main systematic on δ.
 - The Dec 8 reflectivity-vs-angle scans (`SiThinFilm_reflectivity1_*`) have not been processed. They
