@@ -101,6 +101,9 @@ perp/par:
 
 ## Three-photon absorption
 
+The power9 scan to 390 µW (`claude_power9_notes.md`) requires a cubic term, which this section
+could not establish from data below 185 µW. The a, b and P0 values above do not include it.
+
 A carrier source cubic in the pump power would make S/P curve upward in P. `power_dependence.jl`
 compares the models of S at +1 ps:
 
