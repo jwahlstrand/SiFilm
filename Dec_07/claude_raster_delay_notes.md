@@ -17,18 +17,19 @@ sample angle 0°, parallel polarization and nominal power fixed. They were taken
 1. Build `pardict` with empty `skips`, then run `TA.find_sweep_skips(pardict[t]; dir=".")` for each delay
    (default `threshold=2e-3`, `halfwidth=50`).
 2. Copy each returned `skips` entry into `process.jl`. All single slips here go from first_pump_on 1 → 4.
-3. For each file in `ambiguous`, print the four first_pump_on candidate signals per interval. In a real
-   slip only one of the pairs (1,3) or (2,4) carries signal at each interval, and it changes at the slip.
+3. Files in `ambiguous` slip more than once; `skips` gives all their slips as a vector. Check each by
+   printing the four first_pump_on candidate signals per interval. In a real slip only one of the pairs
+   (1,3) or (2,4) carries signal at each interval, and it changes at the slip. Judge the sign against the
+   nominal signal of neighboring saves, as `find_sweep_skips` does with the whole scan, not against the
+   file alone.
 4. A slip is only visible in intervals with signal above the threshold. At −100 and +1000 fs only the files
    that pass near the overlap qualify (the others are below 2 mrad everywhere), and none of them slip. At
    −1000 fs there is no signal, so slips there can be neither found nor matter.
 
-Result: −50 fs saves 4, 25; 0 fs saves 6, 11, 25; +50 fs saves 10, 11, 37; +100 fs save 12. In +100 fs save 32
-first_pump_on goes 3 → 2 at interval 64 and 2 → 1 at interval 72. `pars.skips` holds only one slip per file,
-so that save is in `bad_files`. That leaves bins (6,4), (1,5), (11,7), (9,9), (10,9) of the +100 fs map
-empty (counts 0, amp and phase 0), three of them near the overlap center. `raster_delay_leak.jl` fills them
-from their neighbors; the +100 fs results do not stand out from the neighboring delays. Supporting several
-slips per file in TA would recover them.
+Result: −50 fs saves 4, 25; 0 fs saves 6, 11, 25; +50 fs saves 10, 11, 37; +100 fs save 12, each 1 → 4. In
++100 fs save 32 first_pump_on goes 1 → 4 at interval 64 and 4 → 3 at interval 72, two slips in the same
+direction as the others; its neighbors (saves 31, 33) have positive signal with the nominal value, as save 32
+has before interval 64. No file is left out and no bin is empty.
 
 ## Analysis (`raster_delay_leak.jl`)
 
@@ -48,17 +49,17 @@ fit), with one band (890–950 nm). Outputs are `raster_delay_leak.png` (Re G, I
 
 | delay (fs) | −100 | −50 | 0 | +50 | +100 | +1000 |
 |---|---|---|---|---|---|---|
-| peak signal (mrad) | 16.6 | 17.8 | 18.0 | 18.4 | 18.5 | 13.7 |
+| peak signal (mrad) | 16.6 | 17.8 | 18.0 | 18.4 | 18.6 | 13.7 |
 | overlap center x, y (µm) | −6.1, +0.1 | −5.7, −0.1 | −5.7, −0.3 | −5.3, −0.4 | −5.3, −0.3 | −5.3, −0.1 |
-| σx, σy (µm) | 9.9, 11.2 | 9.9, 11.0 | 9.9, 10.9 | 10.0, 11.1 | 9.7, 11.0 | 9.4, 10.6 |
-| rms Im G / max Re G | 0.058 | 0.054 | 0.050 | 0.051 | 0.047 | 0.050 |
-| γ, γ·∇ alone (µm) | −2.00, −2.00 | −1.74, −2.00 | −1.39, −1.93 | −1.12, −2.06 | −0.81, −2.10 | −1.00, −2.04 |
-| γ, full model (µm), ±0.02–0.05 | −2.12, −1.80 | −2.03, −1.82 | −1.66, −1.73 | −1.38, −1.84 | −1.20, −1.82 | −0.94, −1.96 |
-| delay gradient x, y (fs/µm) | +1.0, −0.8 | +1.7, −0.6 | +1.6, −0.7 | +1.3, −0.6 | +1.9, −0.8 | −0.1, −0.2 |
+| σx, σy (µm) | 9.9, 11.2 | 9.9, 11.0 | 9.9, 10.9 | 10.0, 11.1 | 9.6, 10.9 | 9.4, 10.6 |
+| rms Im G / max Re G | 0.058 | 0.054 | 0.050 | 0.051 | 0.046 | 0.050 |
+| γ, γ·∇ alone (µm) | −2.00, −2.00 | −1.74, −2.00 | −1.39, −1.93 | −1.12, −2.06 | −0.81, −2.08 | −1.00, −2.04 |
+| γ, full model (µm), ±0.02–0.05 | −2.12, −1.80 | −2.03, −1.82 | −1.66, −1.73 | −1.38, −1.84 | −1.18, −1.81 | −0.94, −1.96 |
+| delay gradient x, y (fs/µm) | +1.0, −0.8 | +1.7, −0.6 | +1.6, −0.7 | +1.3, −0.6 | +1.7, −0.8 | −0.1, −0.2 |
 
 ### Findings
 
-- **Delay gradient.** Near t0 the response shifts in wavelength across the spot by +1.0 to +1.9 fs/µm in x
+- **Delay gradient.** Near t0 the response shifts in wavelength across the spot by +1.0 to +1.7 fs/µm in x
   and −0.6 to −0.8 fs/µm in y (mean about +1.5 and −0.7). It vanishes at +1000 fs (−0.1, −0.2 fs/µm), where
   the response no longer changes with delay. That is what a pump-position-dependent delay predicts and
   what a probe spatial chirp or a detection effect would not. The signs match Dec 4 (+0.11 and −0.05 nm/µm

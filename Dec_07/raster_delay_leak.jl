@@ -16,8 +16,8 @@
 # so there a delay gradient gives no odd structure while a mixing γ would. The probe chirp (fs per nm)
 # is measured from the shift of u(λ) between the −100…+100 fs maps.
 #
-# At −1000 fs there is no signal; that map is not analyzed. In the 100 fs map a few bins are empty
-# (one save is left out, see process.jl); they are filled with the mean of their nonempty neighbors.
+# At −1000 fs there is no signal; that map is not analyzed. Empty bins, if any, are filled with the
+# mean of their nonempty neighbors.
 #
 # Writes raster_delay_leak.png (Re G, Im G and γ·∇Re G per delay), raster_delay_summary.png
 # (u(λ) and the fitted quantities versus delay) and raster_delay_leak.csv (one row per delay).

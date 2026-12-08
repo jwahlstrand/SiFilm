@@ -11,12 +11,12 @@ end
 
 # The bin grid is read from each scan's first spot file, so the analysis bins
 # are the ones spot-sweeper filled.
-function raster_pars(prefix, skips=Dict{Int,Tuple{Int,Int}}(), bad_files=Int[])
+function raster_pars(prefix, skips=Dict{Int,Tuple{Int,Int}}())
     pars = TA.SweepPars(prefix*"-"; dir=@__DIR__)
     pars.first_pump_on = 1
     pars.probe_center = (262,186)
     pars.cuts = (80,240)
-    pars.bad_files = bad_files
+    pars.bad_files = Int[]
     pars.skips = skips
     pars.center_pos = (10,10)
     pars.center_wl_px = 700
@@ -38,21 +38,17 @@ delays = [-1000, -100, -50, 0, 50, 100, 1000]  # fs
 
 # Saves in which the four-frame pump cycle of the spectra slips by one frame
 # partway through, as save => (first interval after the slip, first_pump_on
-# from there on), from TA.find_sweep_skips. At -1000 fs there is no signal, so
-# slips there cannot be found.
+# from there on), or a vector of these for a save that slips more than once,
+# from TA.find_sweep_skips. At -1000 fs there is no signal, so slips there
+# cannot be found.
 skips = Dict(
     -1000 => Dict{Int,Tuple{Int,Int}}(),
     -100 => Dict{Int,Tuple{Int,Int}}(),
     -50 => Dict(4 => (115, 4), 25 => (55, 4)),
     0 => Dict(6 => (89, 4), 11 => (99, 4), 25 => (115, 4)),
     50 => Dict(10 => (39, 4), 11 => (18, 4), 37 => (111, 4)),
-    100 => Dict(12 => (118, 4)),
+    100 => Dict(12 => (118, 4), 32 => [(64, 4), (72, 3)]),
     1000 => Dict{Int,Tuple{Int,Int}}(),
 )
 
-# Saves whose frame cycle slips more than once, which `skips` cannot describe.
-# In 100 fs save 32 first_pump_on goes 3 → 2 at interval 64 and 2 → 1 at 72.
-bad_files = Dict(100 => [32])
-
-pardict = Dict(t => raster_pars(prefix*"t$(t)fs_raster", skips[t], get(bad_files, t, Int[]))
-               for t in delays)
+pardict = Dict(t => raster_pars(prefix*"t$(t)fs_raster", skips[t]) for t in delays)
