@@ -96,3 +96,73 @@ fit), with one band (890–950 nm). Outputs are `raster_delay_leak.png` (Re G, I
 - The γ mixing is present for the long-lived carrier response too. A correction calibrated at one delay
   should transfer to the others to within the γx trend above, but it must be measured on the same day as
   the data.
+
+## Measuring σ and δ: angle scans and rasters
+
+### What each kind of scan can give
+
+- **σ and θ0 from fixed-position angle scans.** σ is set by the shape of the angle dependence within one
+  scan. Effects that scale or rotate every angle of a scan alike cancel from it. The rasters show that the
+  position-dependent effects are of that kind: on Dec 4 the odd structure and the overlap position did not
+  change between 10° and 30° (the signal peak stayed within 0.5 µm), and on Dec 7 the mixing is the same at
+  every delay and set by the day's alignment. σ has been stable (−0.34 to −0.39 for n2 and β, Nov 19–24).
+  The rasters cover only 10°–30°; a short spot file at each angle of an angle scan would check the
+  overlap over 0°–350°.
+- **δ needs more than angle scans.** In the model of `../Nov_19/fit_angdep_both.jl`,
+  par ∝ 1 − (σ/2) sin²2θ and perp ∝ (1 − δ − σ/2 + σ sin²2θ)/2, so the angle-averaged ratio is
+  R = perp/par = (1 − δ)/(2(1 − σ/4)), and δ = 1 − 2R(1 − σ/4). With σ ≈ −0.35, a fractional error ε in R
+  moves δ by about −0.85ε. The fall of δ(n2) from 0.37 (Nov 19) to 0.15 (Nov 24) is a 35% change in R.
+- Things that differ between separate par and perp scans, and their size:
+  - power: single readings scatter by about ±15%, so a mean of 5 is uncertain by about ±6% per scan and
+    the ratio by about ±9%;
+  - pump position: the pump is parked 2–7 µm from the signal peak with about ±1.5 µm scatter. With an
+    overlap width near 10 µm, 5 µm off the peak loses about 12% of the signal, and the loss changes by
+    about 5% per µm there. On Dec 4 the overlap width in x was also different for par (10.8 µm) and perp
+    (9–10 µm);
+  - timing: the angle-scan 0 ps step sits on the rising edge, where a few fs rotates X; the delay
+    changes by about 1.5 fs per µm of pump position;
+  - mixing: about 1.5× larger for perp than for par on Dec 4, a few percent, mostly in β.
+
+  Together these could account for the change in δ; the existing data cannot show it, since there is no
+  pump-position record for the Nov angle scans.
+- **The summed raster signal does not depend on the pump spot.** For a response linear in pump intensity
+  (Kerr and the pump-probe 2PA term), summing S over pump positions gives χ × pulse energy, whatever the
+  pump spot's size, shape or position, as long as the raster covers the whole overlap (it does: 84 µm
+  against a 10 µm width). The derivative-shaped mixing sums to zero and the delay gradient enters only at
+  second order. The ratio of power-normalized raster sums for perp and par therefore gives δ, and the
+  sums give absolute n2 and β. This does not hold for the carrier response, which is superlinear in
+  pump intensity.
+- **Parking the pump at the signal peak** rather than at the probe centroid (where `spot-sweeper` leaves
+  it, 3–7 µm from the peak) makes a fixed-position scan insensitive to small position errors to first
+  order, and removes the mixing leak and the position-dependent delay to first order.
+
+### Plan for the 9-angle interleaved raster scan (40° steps, par and perp at each angle, about 8 h)
+
+1. Repeat the first angle, both polarizations, at the end. That measures how well the perp/par ratio, and
+   so δ, reproduces over the run, and separates drift from delay in the γx trend above.
+2. Check that the power reading means the same for both polarizations: if any optic after the
+   power-meter pickoff passes par and perp differently, the power ratio at the sample is wrong, and
+   interleaving does not cancel it. Measure once at the sample position at both waveplate settings. Take
+   more power readings per raster.
+3. Take a short time scan for each polarization at the start, with the pump at the signal peak, to choose
+   the raster delay and pin t0 for each polarization. A waveplate-dependent pump delay would put the
+   fixed-delay rasters at different points of the rising edge.
+4. Measure reflectivity vs. angle again after the alignment, for the per-angle thickness at the new spot.
+5. Choose the delay for timing sensitivity: the raster sum removes spot and position effects but not
+   timing, so a delay where the response changes slowly with delay is safer than the rising edge. With the
+   chirped probe this depends on wavelength; the time scans of item 3 decide it.
+
+### Power dependence (par and perp, two angles)
+
+6. ND filters of different glass thickness change the pump delay by about 1.5 ps per mm, as does
+   switching between an open position and a filter. At +1000 fs the carrier response is flat enough that
+   this probably does not matter; near 0 fs it would.
+7. Save a spot file at each power. A tilted or wedged filter can move the pump by a few µm, which 5 µm
+   off the peak changes the signal by about 5% per µm and would look like a nonlinearity. Park the pump at
+   the signal peak first.
+8. Take the powers out of order (or up then down) so that drift does not look like a P² term.
+9. Separating the one- and two-photon carrier contributions needs the irradiance at the overlap, not only
+   the power. A +1000 fs raster for each polarization at one power gives the irradiance map at the same
+   spot, and tests the carrier ratio Y(perp)/Y(par) = 0.72 seen on Nov 19.
+
+Items 1–3 matter most for δ; item 6 is the easiest way to spoil the power dependence.
