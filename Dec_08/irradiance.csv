@@ -1,0 +1,3 @@
+set,GW_cm2_per_uW,F2_over_F_sq,sigma_pump_x_um,sigma_pump_y_um,sigma_probe_x_um,sigma_probe_y_um,offset_um,superlinear_corr
+power8,0.30013,1.0374,10.39,9.36,2.53,5.47,1.78,1.0804
+power9,0.29960,1.0597,10.04,9.18,3.68,5.78,2.18,1.0755
