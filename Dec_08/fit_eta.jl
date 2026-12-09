@@ -80,13 +80,14 @@ function carrier_mix(P, G)
 end
 
 """
-    joint_fit(data, Gs; terms=(:n4, :η), f=0.0, fixed=Dict())
+    joint_fit(data, Gs; terms=(:n4, :η), f=0.0, fixed=Dict(), carrier=carrier_mix)
 
 Weighted linear least squares over all (set, power) in `data`, with the shared instantaneous
 coefficients (n2, β and those of `terms`) and a free carrier coupling per power. `Gs[s]` are the bases
-of set `s`. Coefficients in `fixed` are held at the given value instead of fitted.
+of set `s`. Coefficients in `fixed` are held at the given value instead of fitted. `carrier(P, G)` gives
+the carrier basis at power P from the bases G of a set.
 """
-function joint_fit(data, Gs; terms=(:n4, :η), f=0.0, fixed=Dict{Symbol,Float64}())
+function joint_fit(data, Gs; terms=(:n4, :η), f=0.0, fixed=Dict{Symbol,Float64}(), carrier=carrier_mix)
     names = [n for n in (:n2, :β, :n4, :η) if (n in (:n2, :β) || n in terms) && !haskey(fixed, n)]
     keys_ = sort(collect(keys(data)))
     nY = 2length(keys_)
@@ -97,7 +98,7 @@ function joint_fit(data, Gs; terms=(:n4, :η), f=0.0, fixed=Dict{Symbol,Float64}
         G = Gs[s]
         shared = Dict(:n2 => aX*sc*G[1], :β => aX*im*λq/(4pi)*sc*G[1],
                       :n4 => aX*sc^2*G[2], :η => aX*im*λq/(4pi)*sc^2*G[2])
-        Gc = sc*carrier_mix(Pc[(s, p)], G)
+        Gc = sc*carrier(Pc[(s, p)], G)
         known = zeros(ComplexF64, size(d.am))
         for (n, v) in fixed
             known .+= v .* shared[n]

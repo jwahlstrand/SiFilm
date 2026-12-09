@@ -92,3 +92,38 @@ The cubic +1 ps fit (`power9.jl`) gives N2/N1 = (b/a)P and N3/N1 = (c/a)P². Wit
   power (`claude_eta_notes.md`), so three-photon carriers may not give the same signal per carrier;
   that would bias c and γ_d.
 - **Errors** are from b and c only, not from the irradiance (which enters squared for γ_d) or α.
+
+## Carriers from the slab model's internal irradiance (`fit_internal.jl`)
+
+`fit_internal.jl` builds the carrier bases from the internal pump irradiance of the slab model,
+Re(ne) Ie |E(z, t)|², with the incident irradiance above. The population builds up as
+α∫I_int + β_d∫I_int²/2 + γ_d∫I_int³/3 in time, at each depth. The I² and I³ terms carry the
+Gaussian-spot factors ⟨F²⟩/⟨F⟩² = 1.04, 1.06 and ⟨F³⟩/⟨F⟩³ = 1.11, 1.16 (power8, power9).
+This replaces the guessed inside/incident factor of the table above.
+
+**Pump-only coefficients** (from the +1 ps cubic fit; errors from b and c only):
+
+| | β_d (cm/GW) | γ_d (cm³/GW²) |
+|---|---|---|
+| power8 bases | 0.96 ± 0.23 | 0.034 ± 0.005 |
+| power9 bases | 0.94 ± 0.22 | 0.032 ± 0.005 |
+
+- **Effective internal irradiance.** These values correspond to an inside/incident factor of about
+  0.9: the standing wave in the 1.68 µm slab largely makes up for the Fresnel loss at the entrance.
+- **Comparison with Aagaard et al. (2025).** γ_d ≈ 0.033 cm³/GW² is about 30–300× below their order
+  of 1–10 cm³/GW².
+
+**0 fs fits** with this carrier buildup, fitted per set with its own t0 and irradiance:
+
+| data | model | χ²/dof | n2 (10⁻¹⁴ cm²/W) | β (cm/GW) | η (cm³/GW²) |
+|---|---|---|---|---|---|
+| power8, f = 0.088 | n2, β | 1.01 | 4.13 ± 0.01 | 0.969 ± 0.013 | |
+| power9, f = 0.152 | n2, β | 1.02 | 4.33 ± 0.02 | 0.960 ± 0.020 | |
+| power8 | n2, β, η | 1.00 | 4.13 ± 0.01 | 0.865 ± 0.026 | +0.016 ± 0.003 |
+| power9 | n2, β, η | 1.02 | 4.33 ± 0.02 | 0.970 ± 0.033 | −0.001 ± 0.003 |
+| power8 ≤ 100 µW, f = 0 | n2, β, η | 2.96 | 4.12 ± 0.01 | 0.814 ± 0.039 | +0.028 ± 0.008 |
+| power9 ≤ 100 µW, f = 0 | n2, β, η | 3.38 | 4.24 ± 0.01 | 0.922 ± 0.046 | +0.004 ± 0.009 |
+
+- **n2, β and η are unchanged** from the rescaled values above. With the carrier coupling free at each
+  power, the carrier generation model hardly affects them.
+- **The disagreement between the sets on η remains,** so the bound η ≲ 0.02 cm³/GW² stands.
