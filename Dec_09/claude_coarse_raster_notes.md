@@ -364,3 +364,92 @@ probe/reference intensity imbalance and the spectrometer's resolution, so the re
 The usable pump delay is τ − 0.6 ps (chirp) − about 0.3 ps (pump duration and rise). Phase noise grows
 roughly as 1/visibility, and the extraction cuts must move with τ: the fringe peak sits at bin
 τ / 23.5 fs, for example bin 255 at 6 ps.
+
+**Hot-carrier cooling in Si: measured values (from the LLMwiki pages).**
+- Sjodin, Petek & Dai, PRL 81, 5664 (1998), transient reflection grating: τc = 240 ± 30 fs for
+  electrons 1.4 ± 0.6 eV above the band edge, constant up to ≈2×10²⁰ cm⁻³. It lengthens only above
+  ≈5×10²⁰ cm⁻³, where screening sets in.
+- Sabbah & Riffe, PRB 66, 165217 (2002), 28 fs reflectivity at 800 nm: τel-ph = 260 ± 30 fs at
+  5.5×10¹⁸ cm⁻³, with 0.30 eV excess energy per carrier. The lattice-heating term was negligible
+  before recombination (ΔT 0.3 K).
+- Gunnella et al. (2016) and Di Cicco et al. (2020) are model fits near the damage threshold
+  (≳10²¹ cm⁻³). Gunnella gives carrier → optical phonons 0.15–0.3 ps and carrier → acoustic 1.2–4 ps;
+  Di Cicco gives a lumped τ1 ≈ 1 ps.
+
+Our peak densities (roughly 10¹⁸–10¹⁹ cm⁻³) are below the screening regime. Sjodin's excess energy is
+close to that of our 2PA carriers (1.3 eV) and covers most of the 3PA carriers (2.5 eV shared between
+electron and hole). With τc ≈ 250 fs, +1 ps is about 4 τc, so only ≈2% of the excess energy remains.
+The measured cooling times make hot carriers an unlikely explanation for the 5–8× larger absorptive
+share at +1 ps. Ichibayashi & Tanimura (PRL 102, 087403, 2009) find a 240 fs electron cooling time
+and lattice temperature by ≈2 ps. Tanimura et al. (2019) find that electrons 2–3 eV above the band
+edge lose energy in 25–40 fs.
+
+Lattice heat from the excess energy is too small to matter. Roughly 10¹⁹ cm⁻³ carriers with ≈1 eV
+excess deposit ≈1.6 J/cm³, which heats the lattice by ≈1 K. At 925 nm that gives Δn ≈ +2×10⁻⁴,
+against roughly −5×10⁻³ from the carriers, and an absorption change of order 1 cm⁻¹. That is about
+two orders of magnitude below the absorptive excess. The band-gap energy stays in the carriers until
+recombination (ns).
+
+Band-gap renormalization could explain it but is untested. Sabbah & Riffe take its onset at a
+critical density of 6×10¹⁸ cm⁻³, which is inside our 10¹⁸–10¹⁹ cm⁻³ range. A gap shrink ΔEg raises
+the indirect absorption at 925 nm (ħω − Eg ≈ 0.22 eV) by about 2αΔEg/(ħω − Eg): ≈40 cm⁻¹ for 20 meV.
+That is absorptive, switches on above a density threshold (so it is superlinear in P), and comes with
+a positive Δn that partly cancels the Drude phase. Its absorption change scales with (ħω − Eg)
+across the probe band, so the excess spectra can test it.
+
+**Spectral-shape test for an edge shift (`excess_nk.jl`).** Each +1 ps summed spectrum is converted
+to an area-integrated Δn and Δα by dividing by J = d ln t/dn̂, the response of the membrane's
+normal-incidence transmission (D = 1.6762 µm, nSi_smooth) to a depth-uniform index change. The
+membrane's transmission peak is at 927 nm (|T|² 0.90), where |J| = 21. At 900 and 955 nm, |T|² is
+0.26–0.28 and |J| is 6.5. Band 900–955 nm.
+
+| part | Δα/(k0 Δn), band means | Δα(950–955)/Δα(900–905) | edge-shift share at 925 nm |
+|---|---|---|---|
+| linear (22, 55 µW) | −0.14 | noisy (Δα crosses zero) | −1.6 ± 1.0 |
+| excess 112 µW | −0.40 | 0.60 | −1.1 ± 0.7 |
+| excess 180 µW | −0.43 | 0.76 | 0.2 ± 0.5 |
+| excess 250 µW | −0.40 | 0.61 | 1.1 ± 0.7 |
+| excess 360 µW | −0.63 | 1.63 | 2.5 ± 0.7 |
+
+- The linear part converts cleanly: Δn is flat across the band, as a Drude term should be over 55 nm.
+  It is the check that J is right.
+- After the Fabry–Perot factor is removed, the superlinear part is 3–4.5× more absorptive per unit
+  Δn than the linear part. The raw amplitude/phase ratio said 5–8×.
+- The λ² + dα/dE fit does not separate the two shapes. Over 900–955 nm, λ² rises by 12% and dα/dE
+  falls by 30%, and the fitted shares fall outside 0–1. The test is inconclusive for band-gap
+  renormalization.
+- The excess has structure that neither shape has: Δα peaks near 920–928 nm, and Δn steps near
+  920 nm. Its |Δn| is larger on the blue side, and both features grow with power. In the raw
+  spectra, the excess response is centered 5–8 nm bluer than the linear one:
+  - at 360 µW, the phase extremum is at about 920 nm against 925–930 nm;
+  - the amplitude zero crossing is at about 917 nm against 925 nm.
+- A depth-uniform index change always gives a response centered on the membrane's own transmission
+  peak. So the superlinear part does not act like a depth-uniform Δn̂. One possibility is a change
+  that is not uniform in depth, which the Fabry–Perot field weights differently. That is untested.
+
+**Depth-profile check (`excess_depth.jl`).** The membrane is cut into 100 slices. J for each slice
+comes from characteristic matrices, and the uniform sum matches the Airy J to 1e-5. Profiles tried:
+uniform, thin layers at the surfaces, and a thin layer at the middle. Each carries a complex index
+change ∝ λ², and every combination is fitted by linear least squares. The rms residual is compared
+with that of a fifth-order polynomial fit to the same spectrum, which stands in for the noise.
+- The membrane is symmetric, and the weight of a slice in transmission is the product of the forward
+  and reverse solutions. So a layer at the entrance face and one at the exit face give identical J.
+  Transmission cannot tell the faces apart, only the distance from the middle. A surface layer has
+  0.77× the uniform response at 925 nm, and a center layer 0.10×.
+- The linear part fits as uniform (0.63× the smooth rms).
+- Uniform alone fails more as power rises: 0.97×, 1.37×, 2.01× and 3.86× the smooth rms at 112, 180,
+  250 and 360 µW. Surfaces alone and center alone are no better.
+- Uniform + surfaces fits up to 250 µW (0.74–0.91×) and leaves 1.57× at 360 µW. But it does so with
+  opposite-sign absorption: bleaching through the bulk (Δκ < 0) and stronger absorption at the
+  surfaces, of similar size, with Δn almost all in the bulk. The two terms are subtracted to build a
+  shifted resonance, so this is a curve-fitting solution, not a physical result.
+- The depth profile does not give a clean explanation.
+
+**Reading the converted spectra as a material feature.** The excess Δα peaks near 920–925 nm, and
+the excess Δn is more negative on the blue side than the red side of that wavelength. An extra
+absorption band centered near 920 nm (1.35 eV, about 30 meV wide) would give exactly this
+Kramers–Kronig pair. The data cannot test that against an analysis artifact, because the feature sits
+on the membrane's transmission peak (927 nm), at the center of the 55 nm band where the probe is
+strong. A broadband probe spanning several Fabry–Perot orders (free spectral range about 70 nm) would
+separate the two: a material feature stays at a fixed wavelength, while anything tied to the
+membrane repeats with each order. It would also give the lever arm needed to separate λ² from dα/dE.
