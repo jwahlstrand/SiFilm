@@ -94,5 +94,5 @@ values fix X100, σ and δ of the Nov 24 model, with one degree of freedom left 
   carrier spectrum instead of the model shape.
 - A short time scan for each polarization would pin t0 instead of fitting it from the steps. That
   removes the main systematic on δ.
-- The Dec 8 reflectivity-vs-angle scans (`SiThinFilm_reflectivity1_*`) have not been processed. They
-  would give the thickness at 304° and 349.9° in place of the Nov 19 mean.
+- The thickness at 304° and 349.9° from the Dec 8 reflectivity scan is in `claude_thickness_notes.md`:
+  1.6752 and 1.6758 µm. Both are within 1 nm of the Nov 19 mean used here.
