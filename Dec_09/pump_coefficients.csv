@@ -1,0 +1,5 @@
+spot_sizes,signal,GW_cm2_per_uW,beta_cm_per_GW,err,eta_cm3_per_GW2,err
+camera,peak,0.2904,1.4176,0.1814,0.02504,0.00248
+camera,sum,0.2904,2.4839,0.2020,0.03997,0.00210
+widths,peak,0.3099,0.6484,0.0830,0.00444,0.00044
+widths,sum,0.3099,0.7743,0.0630,0.00388,0.00020

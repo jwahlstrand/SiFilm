@@ -1,0 +1,25 @@
+set,carriers,fit,n2_1e-14cm2_per_W,err,beta_cm_per_GW,err,ReY,ImY,chi2
+A peak,linear,joint,4.0855,0.0204,0.6824,0.0355,-1.117e-07,1.113e-08,163.304
+A peak,linear,0 fs alone,4.0216,0.0279,0.8690,0.0446,-1.041e-07,1.465e-09,167.374
+A peak,linear,+1 ps alone,NaN,NaN,NaN,NaN,-1.147e-07,1.397e-08,45.527
+A peak,linear,Y from +1 ps,4.0743,0.0338,0.6132,0.0466,NaN,NaN,320.614
+A peak,mixed,joint,4.0794,0.0216,0.6795,0.0375,-1.107e-07,1.072e-08,182.222
+A peak,mixed,0 fs alone,3.9989,0.0280,0.8778,0.0447,-1.018e-07,4.816e-10,169.810
+A peak,mixed,+1 ps alone,NaN,NaN,NaN,NaN,-1.141e-07,1.393e-08,45.361
+A peak,mixed,Y from +1 ps,4.0620,0.0363,0.5988,0.0501,NaN,NaN,370.309
+B sum,linear,joint,3.6340,0.0184,0.8278,0.0319,-9.532e-08,7.033e-09,13.288
+B sum,linear,0 fs alone,3.5851,0.0285,0.9812,0.0457,-8.961e-08,-9.489e-10,17.463
+B sum,linear,+1 ps alone,NaN,NaN,NaN,NaN,-9.716e-08,9.208e-09,2.115
+B sum,linear,Y from +1 ps,3.6187,0.0307,0.7743,0.0424,NaN,NaN,26.453
+B sum,mixed,joint,3.6311,0.0190,0.8262,0.0329,-9.483e-08,6.847e-09,14.117
+B sum,mixed,0 fs alone,3.5737,0.0287,0.9860,0.0459,-8.843e-08,-1.457e-09,17.759
+B sum,mixed,+1 ps alone,NaN,NaN,NaN,NaN,-9.688e-08,9.193e-09,2.107
+B sum,mixed,Y from +1 ps,3.6128,0.0319,0.7673,0.0440,NaN,NaN,28.485
+T time scan,linear,joint,3.9227,0.0179,0.2376,0.0286,-1.051e-07,2.061e-08,4.397
+T time scan,linear,0 fs alone,3.9419,0.0173,0.4515,0.0276,-1.001e-07,1.001e-08,2.581
+T time scan,linear,+1 ps alone,NaN,NaN,NaN,NaN,-1.085e-07,2.318e-08,2.663
+T time scan,linear,Y from +1 ps,3.9603,0.0260,0.1953,0.0335,NaN,NaN,6.972
+T time scan,mixed,joint,3.9178,0.0186,0.2375,0.0298,-1.041e-07,2.03e-08,4.776
+T time scan,mixed,0 fs alone,3.9265,0.0174,0.4647,0.0277,-9.816e-08,8.989e-09,2.631
+T time scan,mixed,+1 ps alone,NaN,NaN,NaN,NaN,-1.08e-07,2.314e-08,2.659
+T time scan,mixed,Y from +1 ps,3.9520,0.0281,0.1890,0.0362,NaN,NaN,8.159
