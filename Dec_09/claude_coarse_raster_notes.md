@@ -332,6 +332,35 @@ and 1 ps may not be enough for them to cool. That is untested, and it does not b
 width.
 
 Testing for cooling needs data at later delays, but the usable delay range is limited. A pump-induced
-phase can be measured only while the probe still arrives after the reference. The probe-reference
-delay is set by the fringe spacing and is probably a few ps. A delay scan at high power can therefore
-reach only a few ps past the +1 ps step.
+phase can be measured only while the pump arrives before the reference, which trails the probe.
+
+**Probe-reference delay (`fringe_delay.jl`).** The mean interferogram of a coarse raster file,
+resampled onto a uniform frequency grid, has its fringe peak at τ = 3.41 ps. Two files (power1 par2
+and power2 par2) agree to 0.1 fs.
+- The fringe period at 925 nm is 0.84 nm, or 11 pixels, so the spectrometer resolves it easily.
+- The phase-extraction window (cuts 80–240 on the 1600-point grid, 23.5 fs per bin) spans 1.9–5.6 ps,
+  and τ falls at bin 145.
+- With the probe chirp (GDD 4400 fs²), the 864–984 nm band spans about 1.2 ps in arrival time. If the
+  reference carries the same chirp, the reference at the earliest wavelength comes about 0.6 ps
+  sooner than τ.
+- So pump delays up to about +2.5 ps keep the whole band clean. Past that, the band edge goes first,
+  and past about 3.4 ps, carriers seen by both probe and reference cancel. A cooling test can use
+  +1, +1.5, +2 and +2.5 ps.
+
+**Room to lengthen τ.** The raw fringe visibility near the spectrum peak is 0.72 at 925 nm and 0.79
+at 950 nm (61-pixel windows, mean of a power1 par2 save). That folds together the
+probe/reference intensity imbalance and the spectrometer's resolution, so the resolution transfer at
+11 pixels per fringe is at least 0.72. For a Gaussian line shape, that bounds the resolution at
+≤ 0.25 nm FWHM (3.3 pixels). The transfer falls as exp(−aτ²), so in the worst case it is
+0.72^((τ/3.41 ps)²):
+
+| τ (ps) | fringe period at 925 nm | worst-case visibility factor | factor if 0.9 at 3.4 ps | usable pump delay |
+|---|---|---|---|---|
+| 3.4 | 0.84 nm, 11 px | 0.72 | 0.90 | ≈ 2.5 ps |
+| 5 | 0.57 nm, 7.6 px | 0.49 | 0.80 | ≈ 4 ps |
+| 6 | 0.48 nm, 6.3 px | 0.36 | 0.72 | ≈ 5 ps |
+| 8 | 0.36 nm, 4.7 px | 0.16 | 0.56 | ≈ 7 ps |
+
+The usable pump delay is τ − 0.6 ps (chirp) − about 0.3 ps (pump duration and rise). Phase noise grows
+roughly as 1/visibility, and the extraction cuts must move with τ: the fringe peak sits at bin
+τ / 23.5 fs, for example bin 255 at 6 ps.
